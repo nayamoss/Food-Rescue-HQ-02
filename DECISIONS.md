@@ -1,0 +1,18 @@
+# Decisions
+
+One line per decision, newest at the bottom. Never edit or delete a line; add a new one that names the old one when something changes.
+
+Format: `- YYYY-MM-DD | decision | Source: who/what | Why: one line`
+
+Entries dated 2026-10-14 were reconstructed on 2026-12-07 from `replit.md`, `.agents/memory/`, `docs/CONTRACT.md`, `docs/design-brief.md` and the git log. The source names the file each came from.
+
+- 2026-10-14 | Web app, phone first; not a native mobile app | Source: replit.md ("The user confirmed this is a web dashboard") and .agents/memory/mobile-usability.md (Naya, quoted: "i need this to be mobile optimisted") | Why: organisers use it on their phone at the event
+- 2026-10-14 | Login is built last | Source: .agents/memory/authentication-sequencing.md (Naya, quoted: "login will be last") | Why: core rescue flow first
+- 2026-10-14 | No database; state in an atomically written JSON file | Source: replit.md and docs/CONTRACT.md | Why: hackathon scope, one instance
+- 2026-10-14 | Pocket HQ visual direction; styles.css colours win over older values in replit.md | Source: docs/design-brief.md ("Naya chose it for this app") | Why: one source for colours
+- 2026-10-14 | Two-stage voice outreach: nonprofits first (first yes wins, 10 minute window), then volunteers | Source: docs/CONTRACT.md, commit f00ae5f | Why: the food needs a destination before someone carries it
+- 2026-10-14 | Only a volunteer's delivery confirmation counts as rescued | Source: docs/CONTRACT.md | Why: honest totals
+- 2026-10-14 | Voice calls by default; texts only with SMS_ENABLED=true | Source: commit 3b81884 | Why: calls get answered faster at events
+- 2026-10-14 | Phones masked in everything the browser receives | Source: docs/CONTRACT.md, commit b4079a5 | Why: volunteer and partner privacy
+- 2026-10-14 | Confirm card before any nonprofit is called; start from the event | Source: commit 8197760 | Why: no calls on a wrong estimate
+- 2026-12-07 | README.md for people, AGENTS.md (CLAUDE.md points to it) for agents; replit.md trimmed to Replit notes | Source: Naya in thread, quoted: "i want to make it both human and agent readbale" | Why: app went live and the old replit.md described an earlier version
