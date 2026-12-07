@@ -60,6 +60,6 @@ Then run the app (`PORT=3000 node --env-file=.env server.js` from the repo root)
 
 ## Branches and deploys
 
-- `main` is the original Replit version and is far behind. Current work is on `feat/confirm-card-event-first`. There is no `dev` branch yet; ask Naya which branch to merge into.
-- Never push to `main`. Never deploy without Naya asking in the conversation. Deploys are manual: `scripts/redeploy-local.sh` restarts the app on port 3071 behind the Cloudflare tunnel for foodhq.namosdemos.site.
+- `dev` is the default branch and where finished work is merged. `main` matches `dev` as of 2026-12-07; only Naya decides when to update it again.
+- Never push to `main` unless Naya says so. Never deploy without Naya asking in the conversation. Deploys are manual: `scripts/redeploy-local.sh` restarts the app on port 3071 behind the Cloudflare tunnel for foodhq.namosdemos.site.
 - Never commit `.env` or `data/`.
