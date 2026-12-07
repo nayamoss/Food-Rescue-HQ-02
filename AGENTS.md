@@ -15,8 +15,8 @@ Food Rescue HQ: an organiser reports leftover event food (photo, voice or text),
 
 ## Stack
 
-- Node 24, pnpm workspace. The running app is plain Express (`artifacts/api-server/server.js`) plus vanilla HTML, CSS and JS in `public/`. No build step for the live app.
-- `artifacts/food-rescue-hq/`, `artifacts/mockup-sandbox/` and `lib/` are Replit scaffolding and are not served. Do not wire new features into them.
+- Node 24, pnpm. Plain Express (`artifacts/api-server/server.js`) plus vanilla HTML, CSS and JS in `public/`. No build step, no TypeScript, no React.
+- The only dependencies are `express` and `pino`. Every new package adds supply-chain and security-alert risk: prefer Node built-ins (`fetch`, `node:crypto`) and justify any addition in DECISIONS.md. Run `pnpm audit` after changing dependencies.
 
 ## Rules that must not break
 
@@ -51,9 +51,9 @@ Voice and SMS talk to the core only through the `voiceCore` adapter in `artifact
 ## Check your work
 
 ```bash
-cd artifacts/api-server
-for t in core voice sms agent estimate transcribe connect; do node lib/$t.selftest.mjs || break; done
-node --check server.js && for f in ../../public/*.js; do node --check "$f"; done
+pnpm test
+pnpm audit
+node --check artifacts/api-server/server.js && for f in public/*.js; do node --check "$f"; done
 ```
 
 Then run the app (`PORT=3000 node --env-file=.env server.js` from the repo root), open it in a real browser, and walk the rescue from event to delivered summary. Tests passing is not enough.

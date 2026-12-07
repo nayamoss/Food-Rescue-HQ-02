@@ -19,7 +19,7 @@ Calls are voice only. Text messages exist but stay off unless `SMS_ENABLED=true`
 
 ## Run it locally
 
-Requirements: Node 24 and pnpm.
+Requirements: Node 24 and pnpm. The only packages are `express` and `pino`.
 
 ```bash
 pnpm install
@@ -48,8 +48,7 @@ Twilio: point the number's incoming-call webhook at `POST {PUBLIC_BASE_URL}/voic
 Self-tests run offline (Twilio and OpenAI are stubbed):
 
 ```bash
-cd artifacts/api-server
-for t in core voice sms agent estimate transcribe connect; do node lib/$t.selftest.mjs || break; done
+pnpm test
 ```
 
 ## Hosting
@@ -73,7 +72,6 @@ State is a single JSON file (`data/state.json`), written atomically after every 
 | `artifacts/api-server/lib/transcribe.js` | Mic recordings to text. |
 | `artifacts/api-server/lib/sms.js` | Texts (off by default). |
 | `public/` | The app people use: `index.html`, `rescue-chat.js`, `styles.css`, volunteer page `v.html`. |
-| `artifacts/food-rescue-hq/`, `artifacts/mockup-sandbox/`, `lib/` | Replit scaffolding from the first build. Not used by the live app. |
 
 ## More docs
 
