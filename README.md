@@ -83,3 +83,7 @@ State is a single JSON file (`data/state.json`), written atomically after every 
 - [docs/flow.html](docs/flow.html): the rescue flow as a diagram.
 - [DECISIONS.md](DECISIONS.md): what was decided, when, and by whom.
 - Planning docs (PRD, user journey, demo script) live in the separate repo `nayamoss/food-rescue-docs`.
+
+## License
+
+Copyright (c) 2026 Naya Moss. All rights reserved. The code is public to view only; using, copying, hosting or building on it needs written permission. See [LICENSE](LICENSE).

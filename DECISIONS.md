@@ -16,3 +16,4 @@ Entries dated 2026-10-14 were reconstructed on 2026-12-07 from `replit.md`, `.ag
 - 2026-10-14 | Phones masked in everything the browser receives | Source: docs/CONTRACT.md, commit b4079a5 | Why: volunteer and partner privacy
 - 2026-10-14 | Confirm card before any nonprofit is called; start from the event | Source: commit 8197760 | Why: no calls on a wrong estimate
 - 2026-12-07 | README.md for people, AGENTS.md (CLAUDE.md points to it) for agents; replit.md trimmed to Replit notes | Source: Naya in thread, quoted: "i want to make it both human and agent readbale" | Why: app went live and the old replit.md described an earlier version
+- 2026-12-07 | Proprietary, all rights reserved; replaces the MIT license field from the Replit scaffold | Source: Naya in thread, quoted: "can we add a liscence so people dont steal the code and idea and use it" | Why: repo is public for the hackathon but the code is not free to reuse
