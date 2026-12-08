@@ -1,12 +1,41 @@
 {
   "name": "food-rescue-hq",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "test": "cd artifacts/api-server && for t in core voice sms agent estimate transcribe connect; do node lib/$t.selftest.mjs || exit 1; done",
-    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'"
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "convex": "convex dev",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:deploy": "opennextjs-cloudflare build && wrangler deploy"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^6.39.11",
+    "@convex-dev/rate-limiter": "^0.4.3",
+    "convex": "^1.51.1",
+    "lucide-react": "^1.88.0",
+    "next": "^15.5.29",
+    "openai": "^6.49.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@opennextjs/cloudflare": "^1.20.20",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "convex-test": "^0.0.76",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
   }
 }

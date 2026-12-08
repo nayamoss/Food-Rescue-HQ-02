@@ -1,0 +1,12 @@
+{
+  "name": "food-rescue-hq",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "cd artifacts/api-server && for t in core voice sms agent estimate transcribe connect; do node lib/$t.selftest.mjs || exit 1; done",
+    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'"
+  }
+}
