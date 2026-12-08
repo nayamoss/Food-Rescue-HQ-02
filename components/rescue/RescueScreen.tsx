@@ -67,13 +67,15 @@ function StartRescue({ last }: { last: View | null }) {
 function LiveRescue({ view }: { view: View }) {
   const [sheet, setSheet] = useState(false);
   const [draft, setDraft] = useState<DraftItem[] | null>(null);
+  // An alert error must outlive the confirm card, which closes once the amounts are saved.
+  const [notice, setNotice] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-3">
       <CountdownBar view={view} onOpen={() => setSheet(true)} />
       <Thread view={view} />
       {view.journeyStep === "photo" && !draft ? <PhotoStep view={view} onDraft={setDraft} /> : null}
-      {view.journeyStep === "photo" && draft ? <ConfirmCard view={view} draft={draft} setDraft={setDraft} /> : null}
-      {view.journeyStep === "match" ? <MatchRetry view={view} /> : null}
+      {view.journeyStep === "photo" && draft ? <ConfirmCard view={view} draft={draft} setDraft={setDraft} onAlertError={setNotice} /> : null}
+      {view.journeyStep === "match" ? <MatchRetry view={view} notice={notice} /> : null}
       {view.journeyStep === "outreach" || view.journeyStep === "done" ? view.lots.map((l) => <LotCard key={l.id} lot={l} sample={view.rescue.sample} />) : null}
       <Composer view={view} onDraft={setDraft} drafting={Boolean(draft)} />
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Status"><StatusBody view={view} /></Sheet>
@@ -179,7 +181,7 @@ function PhotoStep({ view, onDraft }: { view: View; onDraft: (d: DraftItem[]) =>
   );
 }
 
-function ConfirmCard({ view, draft, setDraft }: { view: View; draft: DraftItem[]; setDraft: (d: DraftItem[] | null) => void }) {
+function ConfirmCard({ view, draft, setDraft, onAlertError }: { view: View; draft: DraftItem[]; setDraft: (d: DraftItem[] | null) => void; onAlertError: (m: string | null) => void }) {
   const [editing, setEditing] = useState(draft.some((d) => d.source === "manual"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -191,7 +193,8 @@ function ConfirmCard({ view, draft, setDraft }: { view: View; draft: DraftItem[]
     try {
       await send("POST", "rescues/report", { rescueId: view.rescue._id, items: items.map(({ item, unit, left, source }) => ({ item, unit, left, source })) });
       setDraft(null);
-      if (items.some((i) => i.left > 0)) await send("POST", "rescues/alert", { rescueId: view.rescue._id });
+      onAlertError(null);
+      if (items.some((i) => i.left > 0)) await send("POST", "rescues/alert", { rescueId: view.rescue._id }).catch((e) => onAlertError(errorText(e)));
     } catch (e) { setError(errorText(e)); }
     setBusy(false);
   };
@@ -226,11 +229,12 @@ function ConfirmCard({ view, draft, setDraft }: { view: View; draft: DraftItem[]
 }
 
 // Report confirmed but nobody could be called yet (no nonprofit had a phone).
-function MatchRetry({ view }: { view: View }) {
-  const [error, setError] = useState<string | null>(null);
+function MatchRetry({ view, notice }: { view: View; notice: string | null }) {
+  const [error, setError] = useState<string | null>(notice);
+  useEffect(() => setError(notice), [notice]);
   return (
     <Card className="flex flex-col gap-3">
-      <p className="font-semibold">Ready to call {view.lots.reduce((n, l) => n + l.places.length, 0)} nonprofit matches.</p>
+      <p className="font-semibold">Ready to call nonprofits about {listText(view.lots.map((l) => ({ left: l.portions, item: l.item })))}.</p>
       {!view.anyPlacePhone ? <p className="text-sm text-[#9a2f08]">No nonprofit has a phone yet. <Link href="/nonprofits" className="font-semibold">Add a phone</Link></p> : null}
       <ErrorLine text={error} />
       <Button size="lg" full disabled={!view.anyPlacePhone} onClick={async () => { setError(null); try { await send("POST", "rescues/alert", { rescueId: view.rescue._id }); } catch (e) { setError(errorText(e)); } }}>Alert nonprofits</Button>
