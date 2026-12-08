@@ -23,6 +23,7 @@ export default function VolunteerDetail() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [callError, setCallError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { if (vol && !loaded) { setName(vol.name); setOptedIn(vol.optedIn); setLoaded(true); } }, [vol, loaded]);
@@ -35,8 +36,8 @@ export default function VolunteerDetail() {
     } catch (e) { setError(errorText(e)); }
   };
   const call = async () => {
-    setError(null); setNote(null);
-    try { setNote((await connect({ volunteerId: id as Id<"volunteers"> })).message); } catch (e) { setError(errorText(e)); }
+    setCallError(null); setNote(null);
+    try { setNote((await connect({ volunteerId: id as Id<"volunteers"> })).message); } catch (e) { setCallError(errorText(e)); }
   };
   if (!isNew && vol === undefined) return <p className="py-10 text-center text-muted">Loading…</p>;
   const canCall = !isNew && vol?.phoneSet && mine?.org?.phoneSet;
@@ -47,6 +48,7 @@ export default function VolunteerDetail() {
           <Button variant="secondary" icon={<Phone size={18} />} onClick={call} disabled={!canCall}>Call {vol?.name.split(" ")[0]}</Button>
           {!canCall ? <p className="text-sm text-muted">{!vol?.phoneSet ? "Add their phone to call them." : "Add your own phone in Settings to call from here."}</p> : null}
           {note ? <p className="text-sm text-done">{note}</p> : null}
+          <ErrorLine text={callError} />
         </Card>
       ) : null}
       <Card className="flex flex-col gap-5">
