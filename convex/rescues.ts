@@ -24,7 +24,7 @@ export const active = query({
     const lots = draft.lots.map((l) => R.lotView(draft, l));
     const callers = new Set(draft.offers.filter((o) => o.status === "calling").map((o) => o.placeId));
     return {
-      rescue: { _id: rescue._id, status: rescue.status, deadline: rescue.deadline, total: rescue.total, sample: rescue.sample, endedAt: rescue.endedAt ?? null,
+      rescue: { _id: rescue._id, status: rescue.status, deadline: rescue.deadline, createdAt: rescue.createdAt, total: rescue.total, sample: rescue.sample, endedAt: rescue.endedAt ?? null,
         open: rescue.status === "reporting" || rescue.status === "outreach" },
       event: { _id: event._id, name: event.name, venue: event.venue, date: event.date, items: event.items },
       report: report.map((r) => ({ item: r.item, unit: r.unit, left: r.left, source: r.source })),
