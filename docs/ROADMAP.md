@@ -7,16 +7,16 @@ Updated 2026-12-08. The GitHub issues are the source of truth; this page is the 
 - **Rebuild** (#5): Next.js on Cloudflare Workers, D1, Clerk, mobile-first screens, two-stage voice outreach rules carried over from the hackathon app. Merged to `dev`, browser-verified locally.
 - **Security layer** (#4): org isolation, phone masking, daily AI and call caps, per-user rate limit, signed Twilio webhooks, hashed expiring volunteer links, US-only dialing.
 - Docs, license (all rights reserved), dependency alerts cleared, old site taken offline.
+- **Deploy** (#6): live at https://foodhq.namosdemos.site on Cloudflare Workers + D1.
+- **Clerk production** (#7): invite-only sign-in on clerk.foodhq.namosdemos.site.
 
 ## Launch (milestone "Launch")
 
 In this order. Each step needs Naya's go-ahead where it deploys or touches a dashboard.
 
-1. **#6 Deploy** the Worker to foodhq.namosdemos.site (remote D1 migration, secrets, replace the tunnel).
-2. **#7 Clerk production** instance with restricted sign-ups.
-3. **#8 Photo estimates and voice** on, tested with real photos and speech on a phone; OpenAI budget set.
-4. **#9 Real calls** on, tested end to end with Naya's phone; Twilio US-only.
-5. **#10 Remove the legacy app**, launchd agents and tunnel route.
+1. **#9 Real calls**: wired and signature-checked; left is one real call loop with Naya's phone and Twilio US-only.
+2. **#8 Photo estimates and voice**: needs a new OpenAI key (the old one is invalid).
+3. **#10 Remove the legacy app**, launchd agents and tunnel config.
 
 ## After launch (milestone "After launch")
 
