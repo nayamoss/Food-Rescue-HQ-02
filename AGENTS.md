@@ -61,5 +61,5 @@ Then run the app (`PORT=3000 node --env-file=.env server.js` from the repo root)
 ## Branches and deploys
 
 - `dev` is the default branch and where finished work is merged. `main` matches `dev` as of 2026-12-07; only Naya decides when to update it again.
-- Never push to `main` unless Naya says so. Never deploy without Naya asking in the conversation. Deploys are manual: `scripts/redeploy-local.sh` restarts the app on port 3071 behind the Cloudflare tunnel for foodhq.namosdemos.site.
+- Never push to `main` unless Naya says so. Never deploy without Naya asking in the conversation. Deploys are manual: pull the main checkout, then `scripts/redeploy-local.sh` restarts the launchd agent `site.namosdemos.foodhq.app` (port 3071, behind the Cloudflare tunnel for foodhq.namosdemos.site). Never start the app with `nohup` on 3071: launchd owns that port.
 - Never commit `.env` or `data/`.

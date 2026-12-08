@@ -53,7 +53,13 @@ pnpm test
 
 ## Hosting
 
-The live site runs on this Mac on port 3071, exposed at foodhq.namosdemos.site through a Cloudflare tunnel (`~/.cloudflared/foodhq.yml`). `scripts/redeploy-local.sh` runs the self-tests, restarts the app on 3071 with `.env`, and checks the live URL. Nothing deploys automatically.
+The live site runs on Naya's Mac: the app on port 3071 from the main checkout (`codetv-hackathon-main/food-rescue-app`, branch `main`), exposed at foodhq.namosdemos.site through a Cloudflare tunnel (`~/.cloudflared/foodhq.yml`). Both run as launchd agents, so they start when she logs in and restart within seconds if they crash:
+
+- `~/Library/LaunchAgents/site.namosdemos.foodhq.app.plist`
+- `~/Library/LaunchAgents/site.namosdemos.foodhq.tunnel.plist`
+- Logs: `~/Library/Logs/foodhq-app.log`, `~/Library/Logs/foodhq-tunnel.log`
+
+To ship: update the main checkout (`git pull`), then run `scripts/redeploy-local.sh`. It runs the self-tests, restarts the app through launchd, and checks the live URL. Nothing deploys automatically. The site is down whenever the Mac is off.
 
 State is a single JSON file (`data/state.json`), written atomically after every change. There is no database and no login yet (login is planned last).
 
