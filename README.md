@@ -4,7 +4,7 @@ Food Rescue HQ helps an event organiser get leftover food to people who can use 
 
 The organiser says or photographs what is left. The app calls nearby nonprofits, gives the food to the first one that says yes, then calls a volunteer to carry it there. The rescue counts as done only when the volunteer confirms the drop-off.
 
-Status: rebuilt and merged to `dev`; not deployed yet. The old site at foodhq.namosdemos.site is offline. Next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Live at https://foodhq.namosdemos.site (sign-ups are invite-only). Next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## How a rescue works
 
@@ -49,12 +49,13 @@ pnpm typecheck
 ## Deploy (only when Naya asks)
 
 ```bash
-pnpm db:migrate:remote              # applies migrations to the food-rescue-hq D1 database
-npx wrangler secret put CLERK_SECRET_KEY   # and the other runtime values in .env.example
-pnpm cf:deploy
+pnpm db:migrate:remote              # only when migrations/ has a new file
+pnpm cf:deploy                      # scripts/deploy.sh: builds without the dev Clerk key, then deploys
 ```
 
-Then point the Twilio number's voice webhook at `POST {PUBLIC_SITE_URL}/api/twilio/voice/inbound`. Nothing deploys automatically.
+Production setup (done 2026-12-08): Worker `food-rescue-hq` on the custom domain foodhq.namosdemos.site; D1 `food-rescue-hq`; Clerk production instance on clerk.foodhq.namosdemos.site (invite-only, email sign-in, Google off); secrets `CLERK_SECRET_KEY` and `TWILIO_*` set with `wrangler secret put`; the Twilio number's voice webhook is `POST https://foodhq.namosdemos.site/api/twilio/voice/inbound`. OpenAI secrets are not set yet (#8). Nothing deploys automatically.
+
+To let someone in: Clerk dashboard → Food Rescue HQ → Production → Users → Invitations.
 
 ## Where things are
 

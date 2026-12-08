@@ -60,3 +60,4 @@ data/
 .wrangler/
 next-env.d.ts
 .dev.vars
+.env.production.local

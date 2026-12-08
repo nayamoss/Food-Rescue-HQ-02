@@ -9,7 +9,7 @@
   // Never the workers.dev subdomain.
   "workers_dev": false,
   "routes": [{ "pattern": "foodhq.namosdemos.site", "custom_domain": true }],
-  "vars": { "PUBLIC_SITE_URL": "https://foodhq.namosdemos.site", "SMS_ENABLED": "false" },
+  "vars": { "PUBLIC_SITE_URL": "https://foodhq.namosdemos.site", "SMS_ENABLED": "false", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuZm9vZGhxLm5hbW9zZGVtb3Muc2l0ZSQ" },
   "observability": { "enabled": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "food-rescue-hq", "database_id": "375ea991-82df-4f1c-bd83-985c6b81982b", "migrations_dir": "migrations" }
