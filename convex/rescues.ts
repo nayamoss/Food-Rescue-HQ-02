@@ -7,6 +7,7 @@ import { addFeed, loadDraft, rule, saveDraft } from "./lib/draft";
 import { text, whole } from "./lib/validate";
 import * as R from "./lib/rescueRules";
 import { internal } from "./_generated/api";
+import { twilioReady } from "./lib/twilio";
 
 const source = v.union(v.literal("manual"), v.literal("photo"), v.literal("photo_edited"), v.literal("voice"));
 
@@ -89,10 +90,13 @@ export const alertNonprofits = mutation({
   args: { rescueId: v.id("rescues"), offers: v.optional(v.array(v.object({ id: v.id("offers"), portions: v.number() }))) },
   handler: async (ctx, { rescueId, offers }) => {
     const { orgId } = await requireMember(ctx);
-    await getOwned(ctx, orgId, rescueId);
+    const rescue = await getOwned(ctx, orgId, rescueId);
+    // Never show "Calling" when nobody can be called. Sample rescues use the demo replies instead.
+    if (!rescue.sample && !twilioReady()) throw new ConvexError("Calls are not set up yet, so nobody can be called. Try a sample rescue from the account menu.");
     const loaded = await loadDraft(ctx, rescueId);
     const now = Date.now();
     const step = rule(() => R.startPlaceOutreach(loaded.draft, now, offers ?? []));
+    if (rescue.sample) step.calls = [];
     await saveDraft(ctx, loaded, step);
     for (const l of loaded.draft.lots) {
       if (l.placeDeadline && l.placeDeadline > now) {
@@ -210,18 +214,25 @@ export const expireOne = internalMutation({
 });
 
 // Safety net for missed schedules: every minute, close lots and rescues that are past due.
+// Only rescues with something due are loaded, so the job stays cheap as data grows.
 export const sweep = internalMutation({
   args: {},
   handler: async (ctx) => {
     const now = Date.now();
+    const due = new Set<Id<"rescues">>();
     for (const status of ["reporting", "outreach"] as const) {
-      const due = await ctx.db.query("rescues").withIndex("by_status", (q) => q.eq("status", status)).take(100);
-      for (const r of due) {
-        const loaded = await loadDraft(ctx, r._id);
-        const a = R.checkTimeouts(loaded.draft, now);
-        const b = R.expire(loaded.draft, now);
-        if (a.texts.length || b.texts.length) await saveDraft(ctx, loaded, { texts: [...a.texts, ...b.texts], calls: [] });
+      for (const r of await ctx.db.query("rescues").withIndex("by_status", (q) => q.eq("status", status)).take(200)) {
+        if (r.deadline <= now) due.add(r._id);
       }
+    }
+    for (const l of await ctx.db.query("lots").withIndex("by_status_deadline", (q) => q.eq("status", "calling_places").lte("placeDeadline", now)).take(200)) {
+      due.add(l.rescueId);
+    }
+    for (const rescueId of [...due].slice(0, 25)) {
+      const loaded = await loadDraft(ctx, rescueId);
+      const a = R.checkTimeouts(loaded.draft, now);
+      const b = R.expire(loaded.draft, now);
+      if (a.texts.length || b.texts.length) await saveDraft(ctx, loaded, { texts: [...a.texts, ...b.texts], calls: [] });
     }
   },
 });

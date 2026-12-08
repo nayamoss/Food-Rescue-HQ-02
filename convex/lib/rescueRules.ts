@@ -92,9 +92,9 @@ export function propose(places: Place[], items: ReportItem[]): ProposedLot[] {
 export function proposeTexts(places: Place[], items: ReportItem[], lots: ProposedLot[]): string[] {
   const left = items.filter((i) => i.left > 0);
   const texts = [left.length ? `Confirmed what is left: ${left.map((i) => `${i.left} ${lc(i.item)}`).join(", ")}.` : "Confirmed that nothing is left over."];
+  // Only say something about matching when a lot has nowhere to go; the outreach cards show the rest.
   for (const lot of lots) {
-    const names = lot.offers.map((o) => places.find((p) => p.id === o.placeId)?.name ?? "");
-    texts.push(names.length ? `${lot.portions} ${lc(lot.item)} could go to: ${names.join(", ")}.` : `${lot.portions} ${lc(lot.item)} have no place that can take them yet.`);
+    if (!lot.offers.length) texts.push(`No nonprofit takes ${lc(lot.item)} yet. Add one in Nonprofits.`);
   }
   return texts;
 }
@@ -319,7 +319,7 @@ export function lotView(d: Draft, lot: Lot): LotView {
   }[status];
   const at = ({ proposed: -1, calling_places: 0, unclaimed: 0, waiting_volunteer: 2, calling_volunteer: 2, on_the_way: 3, delivered: 5 } as const)[status];
   const stepLabels = [status === "unclaimed" ? label : "Calling nonprofits", place ? `${placeName} said yes` : "A nonprofit says yes",
-    vol ? `Calling ${vol.name}` : "Calling a volunteer", "On the way", "Delivered"];
+    vol ? (at > 2 ? `${vol.name} said yes` : `Calling ${vol.name}`) : "Calling a volunteer", "On the way", "Delivered"];
   const steps = LOT_STEP_KEYS.map((key, i) => ({
     key, label: stepLabels[i],
     state: (i < at ? "done" : i > at || at < 0 ? "todo" : status === "unclaimed" ? "failed" : status === "waiting_volunteer" ? "waiting" : "active") as StepState,

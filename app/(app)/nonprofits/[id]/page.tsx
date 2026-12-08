@@ -49,7 +49,7 @@ export default function NonprofitDetail() {
         <Segmented multi label="Takes" value={accepts} onChange={(v) => setAccepts(v as Kind[])} options={[["prepared", "Prepared food"], ["packaged", "Packaged food"], ["drinks", "Drinks"]]} /></div>
       <div className="flex flex-col gap-1.5"><span className="text-sm font-semibold">How many portions they can take</span>
         <Stepper label="portions" value={capacity} onChange={setCapacity} min={1} step={10} /></div>
-      <Field label="Miles away">{(fid) => <TextInput id={fid} inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value.replace(/[^\d.]/g, ""))} className="w-32" />}</Field>
+      <Field label="Miles away">{(fid) => <TextInput id={fid} inputMode="decimal" value={distance} onChange={(e) => setDistance(e.target.value.replace(/[^\d.]/g, ""))} className="max-w-32" />}</Field>
       <Field label="Address (read to the volunteer)">{(fid) => <TextInput id={fid} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="12 Main St" autoComplete="street-address" maxLength={200} />}</Field>
       <Field label="Phone" hint={place?.phoneSet ? `Saved: ending in ${place.phoneLast4}. Type a new one to replace it.` : "We call this number when there is food. 10-digit US number."}>
         {(fid) => <TextInput id={fid} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={place?.phoneSet ? `••• ••• ${place.phoneLast4}` : "762 235 7374"} />}

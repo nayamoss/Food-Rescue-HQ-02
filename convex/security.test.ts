@@ -126,6 +126,7 @@ describe("volunteer links", () => {
   });
   test("a link shows only its own job and confirms delivery", async () => {
     const t = setup();
+    Object.assign(process.env, { TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "test", TWILIO_FROM_NUMBER: "+12125550100", CONVEX_SITE_URL: "https://example.convex.site" });
     const a = await orgUser(t, "ua", "Org A");
     const eventId = await a.mutation(api.events.create, event);
     await a.mutation(api.places.create, { name: "Shelter", type: "shelter", distanceMiles: 2, capacity: 200, accepts: ["prepared"], phone: "7622357374", address: "1 Main St" });
@@ -149,5 +150,19 @@ describe("volunteer links", () => {
     const again = await t.mutation(internal.volunteerLink.create, { offerId });
     expect(await t.query(api.volunteerLink.view, { token: link!.token })).toMatchObject({ expired: true });
     expect(await t.query(api.volunteerLink.view, { token: again!.token })).toMatchObject({ status: "delivered" });
+    for (const k of ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM_NUMBER", "CONVEX_SITE_URL"]) delete process.env[k];
+  });
+  test("a real rescue refuses to alert when calls are not set up", async () => {
+    const t = setup();
+    const a = await orgUser(t, "ua", "Org A");
+    const eventId = await a.mutation(api.events.create, event);
+    await a.mutation(api.places.create, { name: "Shelter", type: "shelter", distanceMiles: 2, capacity: 200, accepts: ["prepared"], phone: "7622357374" });
+    const rescueId = await a.mutation(api.rescues.start, { eventId });
+    await a.mutation(api.rescues.confirmReport, { rescueId, items: [{ item: "Tacos", left: 100, source: "manual" }] });
+    await expect(a.mutation(api.rescues.alertNonprofits, { rescueId })).rejects.toThrow("Calls are not set up yet");
+    const sample = await a.mutation(api.rescues.end, { rescueId }).then(() => a.mutation(api.rescues.start, { eventId, sample: true }));
+    await a.mutation(api.rescues.confirmReport, { rescueId: sample, items: [{ item: "Tacos", left: 100, source: "manual" }] });
+    await a.mutation(api.rescues.alertNonprofits, { rescueId: sample });
+    expect((await a.query(api.rescues.active, {}))!.lots[0].status).toBe("calling_places");
   });
 });

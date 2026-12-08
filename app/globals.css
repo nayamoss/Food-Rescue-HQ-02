@@ -20,8 +20,11 @@
   --container-app: 40rem;
 }
 
-html, body { background: var(--color-page); color: var(--color-ink); }
-body { font-family: var(--font-sans); font-size: 16px; -webkit-tap-highlight-color: transparent; }
-* { scrollbar-width: thin; scrollbar-color: #e6cdb8 transparent; }
-:focus-visible { outline: 3px solid var(--color-accent-soft); outline-offset: 2px; }
-input, textarea, button { font: inherit; color: inherit; }
+/* Base rules live in the base layer so Tailwind utilities (text-white, etc.) always win. */
+@layer base {
+  html, body { background: var(--color-page); color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-size: 16px; -webkit-tap-highlight-color: transparent; }
+  * { scrollbar-width: thin; scrollbar-color: #e6cdb8 transparent; }
+  :focus-visible { outline: 3px solid var(--color-accent-soft); outline-offset: 2px; }
+  input, textarea, button { font: inherit; color: inherit; }
+}

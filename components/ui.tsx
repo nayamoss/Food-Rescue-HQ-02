@@ -53,7 +53,7 @@ export function Field({ label, error, hint, children }: { label: string; error?:
   );
 }
 
-export const inputClass = "h-12 w-full rounded-[var(--radius-control)] bg-field px-3 text-base outline-none placeholder:text-muted focus:bg-white";
+export const inputClass = "h-12 w-full rounded-[var(--radius-control)] bg-field px-3 text-base outline-none placeholder:text-muted focus:bg-[#FCE7D6]";
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputClass, props.className)} />;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
-import { Building2, CalendarDays, Settings, UserRound, Users, Zap } from "lucide-react";
+import { Building2, CalendarDays, ChevronLeft, Settings, UserRound, Users, Zap } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { Button, ErrorLine, IconButton, Sheet } from "@/components/ui";
@@ -26,6 +26,8 @@ export function titleFor(path: string) {
 export function AppShell({ children, live }: { children: React.ReactNode; live: boolean }) {
   const path = usePathname();
   const [account, setAccount] = useState(false);
+  // Detail pages (/events/abc) get a back button to their list.
+  const parent = /^\/(events|nonprofits|volunteers)\/[^/]+$/.test(path) ? path.replace(/\/[^/]+$/, "") : path === "/settings" ? "/rescue" : null;
   return (
     <div className="min-h-dvh lg:flex">
       <aside className="hidden lg:flex lg:w-56 lg:shrink-0 lg:flex-col lg:gap-1 lg:px-3 lg:py-4">
@@ -43,7 +45,9 @@ export function AppShell({ children, live }: { children: React.ReactNode; live: 
       <div className="flex min-h-dvh flex-1 flex-col">
         <header className="sticky top-0 z-30 bg-page/95 backdrop-blur pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex h-14 w-full max-w-[var(--container-app)] items-center gap-3 px-4">
-            <span className="lg:hidden"><LogoMark /></span>
+            {parent ? (
+              <Link href={parent} aria-label="Back" className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-ink active:bg-accent-soft"><ChevronLeft size={24} /></Link>
+            ) : <span className="lg:hidden"><LogoMark /></span>}
             <h1 className="font-display text-xl font-semibold">{titleFor(path)}</h1>
             <IconButton label="Account" icon={<UserRound size={20} />} onClick={() => setAccount(true)} className="ml-auto" />
           </div>
@@ -103,13 +107,13 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
     <Sheet open={open} onClose={onClose} title="Account">
       <div className="flex flex-col gap-4 pb-2">
         <p className="text-muted">{user?.primaryEmailAddress?.emailAddress}</p>
+        {live ? <Button variant="secondary" full onClick={() => run(() => endRescue({ rescueId: live.rescue._id }))}>End this rescue now</Button> : null}
         <Link href="/settings" onClick={onClose} className="flex h-12 items-center gap-3 rounded-[var(--radius-control)] bg-card px-4 font-semibold"><Settings size={20} /> Settings</Link>
         <section className="flex flex-col gap-2 rounded-[var(--radius-card)] bg-card p-4" aria-label="Demo tools">
           <h3 className="font-semibold">Demo tools</h3>
           <p className="text-sm text-muted">For trying the app. Nothing here calls anyone.</p>
           {!live ? <Button variant="secondary" onClick={sampleRescue}>Demo: start a sample rescue</Button> : null}
           {live ? <Button variant="secondary" onClick={() => run(() => fastForward({ rescueId: live.rescue._id }))}>Demo: end the safe window in 1 minute</Button> : null}
-          {live ? <Button variant="secondary" onClick={() => run(() => endRescue({ rescueId: live.rescue._id }))}>End this rescue now</Button> : null}
           <ErrorLine text={error} />
         </section>
         <Button variant="ghost" className="self-start" onClick={() => signOut({ redirectUrl: "/" })}>Sign out</Button>

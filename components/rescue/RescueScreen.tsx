@@ -15,6 +15,7 @@ type Lot = View["lots"][number];
 type DraftItem = { item: string; unit: string; left: number; source: "manual" | "photo" | "photo_edited" | "voice" };
 
 const lc = (s: string) => s.toLowerCase();
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const listText = (items: { left: number; item: string }[]) => {
   const parts = items.filter((i) => i.left > 0).map((i) => `${i.left} ${lc(i.item)}`);
   return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
@@ -118,9 +119,15 @@ function CountdownBar({ view, onOpen }: { view: View; onOpen: () => void }) {
 }
 
 function Thread({ view }: { view: View }) {
-  const end = useRef<HTMLDivElement>(null);
   const count = view.feed.length;
-  useEffect(() => { end.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [count]);
+  const first = useRef(true);
+  // New activity: follow it to the bottom of the page (where the live cards and composer are),
+  // unless the organiser has scrolled up to read something.
+  useEffect(() => {
+    const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 400;
+    if (first.current || nearBottom) window.scrollTo({ top: document.body.scrollHeight, behavior: first.current ? "auto" : "smooth" });
+    first.current = false;
+  }, [count]);
   return (
     <ol className="flex flex-col gap-2" aria-label="Rescue thread" aria-live="polite">
       {view.feed.map((f) => f.kind === "you" ? (
@@ -131,7 +138,6 @@ function Thread({ view }: { view: View }) {
           <p className={`rounded-[12px] px-3.5 py-2.5 ${f.kind === "error" ? "bg-urgent-soft text-[#9a2f08]" : "bg-card"}`}>{f.text}</p>
         </li>
       ))}
-      <div ref={end} />
     </ol>
   );
 }
@@ -152,7 +158,7 @@ function PhotoStep({ view, onDraft }: { view: View; onDraft: (d: DraftItem[]) =>
       for (const f of [...files].slice(0, 4)) ids.push(await upload(await getUrl(), await shrinkPhoto(f)) as Id<"_storage">);
       const r = await estimate({ storageIds: ids, ordered: view.event.items });
       if (r.unreadable || !r.items.length) setError("Couldn't read that photo. Try again or count by hand.");
-      else onDraft(r.items.map((i) => ({ item: i.item, unit: i.unit, left: i.count, source: "photo" as const })));
+      else onDraft(r.items.map((i) => ({ item: cap(i.item), unit: i.unit, left: i.count, source: "photo" as const })));
     } catch (e) { setError(errorText(e, "Couldn't read that photo. Try again or count by hand.")); }
     setBusy(false);
     if (camera.current) camera.current.value = "";
@@ -263,7 +269,7 @@ function LotCard({ lot, sample }: { lot: Lot; sample: boolean }) {
         {lot.status === "calling_places" && mins !== null ? <span className="text-sm text-muted">{mins} min to answer</span> : null}
       </div>
       <StatusDot tone={lot.status === "delivered" ? "done" : lot.status === "unclaimed" ? "urgent" : "progress"} text={lot.label} />
-      {lot.status === "calling_places" ? <p className="text-sm text-muted">Calling {lot.places.filter((p) => p.phoneSet).length} nonprofits. First yes gets it.</p> : null}
+      {lot.status === "calling_places" ? <p className="text-sm text-muted">{(() => { const n = lot.places.filter((p) => p.phoneSet).length; return `Calling ${n} ${n === 1 ? "nonprofit" : "nonprofits"}. First yes gets it.`; })()}</p> : null}
       <ul className="flex flex-col gap-2" aria-label="Nonprofits">
         {lot.places.map((p) => { const [tone, text] = placeTone(p.status); return (
           <li key={p.offerId} className="flex items-center justify-between gap-3">
@@ -278,7 +284,7 @@ function LotCard({ lot, sample }: { lot: Lot; sample: boolean }) {
         </ol>
       ) : null}
       {sample ? (
-        <div className="flex flex-wrap gap-2 rounded-[8px] bg-accent-soft p-3">
+        <div className="flex flex-wrap gap-2 rounded-[8px] bg-field p-3">
           <span className="w-full text-xs font-semibold uppercase tracking-wide text-muted">Demo</span>
           {calling[0] ? <><Button variant="secondary" onClick={() => sim(calling[0].offerId, "accept")}>{calling[0].name} says yes</Button>
             <Button variant="secondary" onClick={() => sim(calling[0].offerId, "decline")}>{calling[0].name} says no</Button></> : null}
@@ -368,9 +374,10 @@ function Composer({ view, onDraft, drafting }: { view: View; onDraft: (d: DraftI
   const handle = async (said: string) => {
     if (!said.trim()) return;
     if (reporting) {
+      await post({ rescueId: view.rescue._id, text: said }); // show what was said or typed as a You bubble
       const r = await parse({ text: said });
       if (!r.items.length) return setError("I didn't catch any amounts. Try “100 tacos and 6 sandwiches”.");
-      onDraft(r.items.map((i) => ({ ...i, source: "voice" as const })));
+      onDraft(r.items.map((i) => ({ ...i, item: cap(i.item), source: "voice" as const })));
     } else await post({ rescueId: view.rescue._id, text: said });
   };
   const send = async () => {
