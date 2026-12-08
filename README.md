@@ -4,7 +4,7 @@ Food Rescue HQ helps an event organiser get leftover food to people who can use 
 
 The organiser says or photographs what is left. The app calls nearby nonprofits, gives the food to the first one that says yes, then calls a volunteer to carry it there. The rescue counts as done only when the volunteer confirms the drop-off.
 
-Live: https://foodhq.namosdemos.site
+Status: offline since 2026-12-07. It had no login, so anyone could spend the OpenAI and Twilio budget. It is being rebuilt with accounts and spending limits: see [docs/features/real-app-rebuild](docs/features/real-app-rebuild/requirements.md) and [docs/features/rebuild-security](docs/features/rebuild-security/requirements.md).
 
 ## How a rescue works
 

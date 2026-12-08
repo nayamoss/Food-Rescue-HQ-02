@@ -4,7 +4,7 @@ Instructions for coding agents (Claude Code, Codex, Cursor, Replit Agent and oth
 
 ## What this app is
 
-Food Rescue HQ: an organiser reports leftover event food (photo, voice or text), the app calls nearby nonprofits (first yes wins), then calls a volunteer to carry it. A lot counts as rescued only when the volunteer confirms delivery. Live at https://foodhq.namosdemos.site.
+Food Rescue HQ: an organiser reports leftover event food (photo, voice or text), the app calls nearby nonprofits (first yes wins), then calls a volunteer to carry it. A lot counts as rescued only when the volunteer confirms delivery. Offline since 2026-12-07 and being rebuilt on Next.js + Clerk + Convex on Cloudflare: the plan is `docs/features/real-app-rebuild/` and `docs/features/rebuild-security/`. Do not re-enable the legacy launchd agents.
 
 ## Sources of truth, in order
 
