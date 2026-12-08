@@ -46,7 +46,8 @@ export const send = internalAction({
 
 async function resolve(ctx: QueryCtx, token: string) {
   if (!token || token.length > 100) return null;
-  const link = await ctx.db.query("volunteerLinks").withIndex("by_token_hash", (q) => q.eq("tokenHash", await hash(token))).first();
+  const tokenHash = await hash(token);
+  const link = await ctx.db.query("volunteerLinks").withIndex("by_token_hash", (q) => q.eq("tokenHash", tokenHash)).first();
   if (!link || link.revokedAt || link.expiresAt < Date.now()) return null;
   const offer = await ctx.db.get(link.offerId);
   if (!offer || offer.volunteerId !== link.volunteerId) return null;
