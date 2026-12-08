@@ -6,8 +6,10 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "food-rescue-hq" }],
-  // Never the workers.dev subdomain. The custom domain is added when Naya asks for the first deploy.
+  // Never the workers.dev subdomain.
   "workers_dev": false,
+  "routes": [{ "pattern": "foodhq.namosdemos.site", "custom_domain": true }],
+  "vars": { "PUBLIC_SITE_URL": "https://foodhq.namosdemos.site", "SMS_ENABLED": "false" },
   "observability": { "enabled": true },
   "d1_databases": [
     { "binding": "DB", "database_name": "food-rescue-hq", "database_id": "375ea991-82df-4f1c-bd83-985c6b81982b", "migrations_dir": "migrations" }
