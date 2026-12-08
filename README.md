@@ -4,7 +4,7 @@ Food Rescue HQ helps an event organiser get leftover food to people who can use 
 
 The organiser says or photographs what is left. The app calls nearby nonprofits, gives the food to the first one that says yes, then calls a volunteer to carry it there. The rescue counts as done only when the volunteer confirms the drop-off.
 
-Status: being rebuilt (issue #5, branch history on `dev`). The old site at foodhq.namosdemos.site is offline. The new app runs locally and has not been deployed yet.
+Status: rebuilt and merged to `dev`; not deployed yet. The old site at foodhq.namosdemos.site is offline. Next steps are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## How a rescue works
 
@@ -75,6 +75,7 @@ Then point the Twilio number's voice webhook at `POST {PUBLIC_SITE_URL}/api/twil
 - [AGENTS.md](AGENTS.md): rules for coding agents.
 - [docs/features/real-app-rebuild/](docs/features/real-app-rebuild/requirements.md) and [docs/features/rebuild-security/](docs/features/rebuild-security/requirements.md): the plan.
 - [docs/CONTRACT.md](docs/CONTRACT.md): the original rescue rules (the legacy API; the rules still apply).
+- [docs/ROADMAP.md](docs/ROADMAP.md): what is next, in order.
 - [DECISIONS.md](DECISIONS.md): what was decided, when, and by whom.
 
 ## License
