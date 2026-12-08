@@ -12,12 +12,6 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
   return await new Promise((resolve) => canvas.toBlob((b) => resolve(b ?? file), "image/jpeg", 0.8));
 }
 
-export async function upload(url: string, blob: Blob): Promise<string> {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": blob.type || "application/octet-stream" }, body: blob });
-  if (!r.ok) throw new Error("upload failed");
-  return (await r.json()).storageId as string;
-}
-
 export const canRecord = () => typeof window !== "undefined" && typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
 // Browsers label recordings differently (iPhone: audio/mp4, Chrome: audio/webm;codecs=opus).

@@ -1,10 +1,9 @@
 "use client";
-import { useMutation, useQuery } from "convex/react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
+import { send, useData } from "@/lib/api";
+import type { ActiveView, EventRow, Mine } from "@/lib/types";
 import { Button, Card, DatePicker, ErrorLine, Field, IconButton, InlineConfirm, Stepper, TextInput } from "@/components/ui";
 import { errorText } from "@/lib/errors";
 
@@ -14,13 +13,9 @@ export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === "new";
   const router = useRouter();
-  const event = useQuery(api.events.get, isNew ? "skip" : { id: id as Id<"events"> });
-  const mine = useQuery(api.orgs.mine);
-  const view = useQuery(api.rescues.active);
-  const create = useMutation(api.events.create);
-  const update = useMutation(api.events.update);
-  const remove = useMutation(api.events.remove);
-  const start = useMutation(api.rescues.start);
+  const event = useData<EventRow>(isNew ? null : `events/${id}`).data;
+  const mine = useData<Mine>("orgs/mine").data;
+  const view = useData<ActiveView | null>("rescues/active").data;
   const [name, setName] = useState("");
   const [venue, setVenue] = useState("");
   const [date, setDate] = useState(() => new Date().toLocaleDateString("en-CA"));
@@ -39,13 +34,13 @@ export default function EventDetail() {
   const save = async () => {
     setError(null);
     try {
-      if (isNew) { const newId = await create(values); router.replace(`/events/${newId}`); }
-      else await update({ id: id as Id<"events">, ...values });
+      if (isNew) { const { id: newId } = await send<{ id: string }>("POST", "events", values); router.replace(`/events/${newId}`); }
+      else await send("PUT", `events/${id}`, values);
     } catch (e) { setError(errorText(e)); }
   };
   const startRescue = async () => {
     setError(null);
-    try { await start({ eventId: id as Id<"events"> }); router.push("/rescue"); } catch (e) { setError(errorText(e)); }
+    try { await send("POST", "rescues", { eventId: id }); router.push("/rescue"); } catch (e) { setError(errorText(e)); }
   };
   if (!isNew && event === undefined) return <p className="py-10 text-center text-muted">Loading…</p>;
   return (
@@ -86,7 +81,7 @@ export default function EventDetail() {
         </div>
         {confirming ? <InlineConfirm question={`Remove ${event?.name}?`} confirmLabel="Yes, remove"
           onCancel={() => setConfirming(false)}
-          onConfirm={async () => { try { await remove({ id: id as Id<"events"> }); router.replace("/events"); } catch (e) { setError(errorText(e)); setConfirming(false); } }} /> : null}
+          onConfirm={async () => { try { await send("DELETE", `events/${id}`); router.replace("/events"); } catch (e) { setError(errorText(e)); setConfirming(false); } }} /> : null}
       </Card>
     </div>
   );

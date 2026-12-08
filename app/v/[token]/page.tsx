@@ -1,22 +1,21 @@
 "use client";
 // Volunteer job page. No sign-in: the token in the link is the only credential and shows only this job.
-import { useMutation, useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Zap } from "lucide-react";
-import { api } from "@/convex/_generated/api";
+import { send, useData } from "@/lib/api";
 import { Button, Card, ErrorLine } from "@/components/ui";
 import { errorText } from "@/lib/errors";
 
 export default function VolunteerPage() {
   const { token } = useParams<{ token: string }>();
-  const job = useQuery(api.volunteerLink.view, { token });
-  const respond = useMutation(api.volunteerLink.respond);
+  type Job = { expired: true; message: string } | { expired: false; firstName: string; item: string; portions: number; pickup: string; dropoff: { name: string; address: string }; deadline: number | null; status: "asked" | "carrying" | "delivered" | "closed" };
+  const job = useData<Job>(`link/${encodeURIComponent(token)}`, 5000).data;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const act = async (action: "accept" | "decline" | "delivered") => {
     setBusy(true); setError(null);
-    try { await respond({ token, action }); } catch (e) { setError(errorText(e)); }
+    try { await send("POST", `link/${encodeURIComponent(token)}`, { action }); } catch (e) { setError(errorText(e)); }
     setBusy(false);
   };
   return (

@@ -1,14 +1,16 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
-// Public: the landing page and volunteer job links (the token is the credential). Everything else needs a session;
-// signed-out visitors go to the landing page, which has the Sign in button.
-const isPublic = createRouteMatcher(["/", "/v/(.*)"]);
+// Public: the landing page, volunteer job links (the token is the credential) and Twilio webhooks (signature checked).
+// Signed-out visitors to app pages go to the landing page; signed-out API calls get 401.
+const isPublic = createRouteMatcher(["/", "/v/(.*)", "/api/link/(.*)", "/api/twilio/(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isPublic(req)) return;
   const { userId } = await auth();
-  if (!userId) return NextResponse.redirect(new URL("/", req.url));
+  if (userId) return;
+  if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+  return NextResponse.redirect(new URL("/", req.url));
 });
 
 export const config = {

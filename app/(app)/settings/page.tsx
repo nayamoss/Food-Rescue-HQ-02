@@ -1,13 +1,12 @@
 "use client";
-import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
-import { api } from "@/convex/_generated/api";
+import { send, useData } from "@/lib/api";
+import type { Mine } from "@/lib/types";
 import { Button, Card, ErrorLine, Field, Stepper, TextInput } from "@/components/ui";
 import { errorText } from "@/lib/errors";
 
 export default function SettingsPage() {
-  const mine = useQuery(api.orgs.mine);
-  const update = useMutation(api.orgs.update);
+  const mine = useData<Mine>("orgs/mine").data;
   const org = mine?.org;
   const [name, setName] = useState("");
   const [minutes, setMinutes] = useState(45);
@@ -18,9 +17,9 @@ export default function SettingsPage() {
   if (!org) return null;
   const owner = mine?.role === "owner";
   const dirty = name !== org.name || minutes !== org.defaultGoodForMinutes || phone.trim() !== "";
-  const save = async (patch: Parameters<typeof update>[0]) => {
+  const save = async (patch: Record<string, unknown>) => {
     setError(null); setSaved(false);
-    try { await update(patch); setPhone(""); setSaved(true); } catch (e) { setError(errorText(e)); }
+    try { await send("PATCH", "orgs/mine", patch); setPhone(""); setSaved(true); } catch (e) { setError(errorText(e)); }
   };
   return (
     <div className="flex flex-col gap-4">

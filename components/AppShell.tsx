@@ -4,10 +4,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
-import { useMutation, useQuery } from "convex/react";
 import { Building2, CalendarDays, ChevronLeft, Settings, UserRound, Users, Zap } from "lucide-react";
 import { useState } from "react";
-import { api } from "@/convex/_generated/api";
+import { send, useData } from "@/lib/api";
+import type { ActiveView, EventRow } from "@/lib/types";
 import { Button, ErrorLine, IconButton, Sheet } from "@/components/ui";
 import { errorText } from "@/lib/errors";
 
@@ -84,12 +84,8 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const { user } = useUser();
   const { signOut } = useClerk();
   const router = useRouter();
-  const view = useQuery(api.rescues.active);
-  const events = useQuery(api.events.list);
-  const start = useMutation(api.rescues.start);
-  const createEvent = useMutation(api.events.create);
-  const fastForward = useMutation(api.rescues.demoFastForward);
-  const endRescue = useMutation(api.rescues.end);
+  const view = useData<ActiveView | null>(open ? "rescues/active" : null).data;
+  const events = useData<EventRow[]>(open ? "events" : null).data;
   const [error, setError] = useState<string | null>(null);
   const live = view?.rescue.open ? view : null;
   const run = async (fn: () => Promise<unknown>) => {
@@ -99,21 +95,21 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const sampleRescue = () => run(async () => {
     const today = new Date().toLocaleDateString("en-CA");
     const existing = events?.find((e) => e.name === "Sample: Tech conference lunch" && e.date === today);
-    const eventId = existing?._id ?? await createEvent({ name: "Sample: Tech conference lunch", venue: "Main hall", date: today, goodForMinutes: 45,
-      items: [{ item: "Tacos", ordered: 400 }, { item: "Sandwiches", ordered: 120 }] });
-    await start({ eventId, sample: true });
+    const eventId = existing?._id ?? (await send<{ id: string }>("POST", "events", { name: "Sample: Tech conference lunch", venue: "Main hall", date: today, goodForMinutes: 45,
+      items: [{ item: "Tacos", ordered: 400 }, { item: "Sandwiches", ordered: 120 }] })).id;
+    await send("POST", "rescues", { eventId, sample: true });
   });
   return (
     <Sheet open={open} onClose={onClose} title="Account">
       <div className="flex flex-col gap-4 pb-2">
         <p className="text-muted">{user?.primaryEmailAddress?.emailAddress}</p>
-        {live ? <Button variant="secondary" full onClick={() => run(() => endRescue({ rescueId: live.rescue._id }))}>End this rescue now</Button> : null}
+        {live ? <Button variant="secondary" full onClick={() => run(() => send("POST", "rescues/end", { rescueId: live.rescue._id }))}>End this rescue now</Button> : null}
         <Link href="/settings" onClick={onClose} className="flex h-12 items-center gap-3 rounded-[var(--radius-control)] bg-card px-4 font-semibold"><Settings size={20} /> Settings</Link>
         <section className="flex flex-col gap-2 rounded-[var(--radius-card)] bg-card p-4" aria-label="Demo tools">
           <h3 className="font-semibold">Demo tools</h3>
           <p className="text-sm text-muted">For trying the app. Nothing here calls anyone.</p>
           {!live ? <Button variant="secondary" onClick={sampleRescue}>Demo: start a sample rescue</Button> : null}
-          {live ? <Button variant="secondary" onClick={() => run(() => fastForward({ rescueId: live.rescue._id }))}>Demo: end the safe window in 1 minute</Button> : null}
+          {live ? <Button variant="secondary" onClick={() => run(() => send("POST", "rescues/demo/fast-forward", { rescueId: live.rescue._id }))}>Demo: end the safe window in 1 minute</Button> : null}
           <ErrorLine text={error} />
         </section>
         <Button variant="ghost" className="self-start" onClick={() => signOut({ redirectUrl: "/" })}>Sign out</Button>

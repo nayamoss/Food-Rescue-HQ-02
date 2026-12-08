@@ -5,19 +5,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 3087",
     "build": "next build",
-    "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "convex": "convex dev",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:deploy": "opennextjs-cloudflare build && wrangler deploy"
+    "db:migrate:local": "wrangler d1 migrations apply food-rescue-hq --local",
+    "db:migrate:remote": "wrangler d1 migrations apply food-rescue-hq --remote",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --port 3087",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.12.2",
-    "@convex-dev/rate-limiter": "^0.4.3",
-    "convex": "^1.51.1",
     "lucide-react": "^1.88.0",
     "next": "^15.5.29",
     "openai": "^6.49.0",
@@ -26,13 +24,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@edge-runtime/vm": "^5.0.0",
     "@opennextjs/cloudflare": "^1.20.20",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "convex-test": "^0.0.76",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",

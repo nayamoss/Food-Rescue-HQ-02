@@ -1,12 +1,12 @@
 "use client";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { useData } from "@/lib/api";
+import type { PlaceRow } from "@/lib/types";
 import { ListPage, Row } from "@/components/ListPage";
 
 const TYPE = { shelter: "Shelter", kitchen: "Kitchen", "food bank": "Food bank" } as const;
 
 export default function NonprofitsPage() {
-  const places = useQuery(api.places.list);
+  const places = useData<PlaceRow[]>("places").data;
   return (
     <ListPage rows={places} addHref="/nonprofits/new" addLabel="Add nonprofit" empty="Add the nonprofits near you that take food."
       match={(p, q) => p.name.toLowerCase().includes(q)}

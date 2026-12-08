@@ -4,7 +4,7 @@
 const enc = new TextEncoder();
 const b64 = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 
-export const siteUrl = () => (process.env.CONVEX_SITE_URL ?? "").replace(/\/+$/, "");
+export const siteUrl = () => (process.env.PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 export const twilioReady = () => Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER && siteUrl());
 
 // Expected signature for a POST: base64(HMAC-SHA1(authToken, url + sorted key/value pairs)).

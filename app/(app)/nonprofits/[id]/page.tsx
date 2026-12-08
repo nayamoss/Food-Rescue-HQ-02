@@ -1,9 +1,8 @@
 "use client";
-import { useMutation, useQuery } from "convex/react";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
+import { send, useData } from "@/lib/api";
+import type { PlaceRow } from "@/lib/types";
 import { Button, Card, ErrorLine, Field, InlineConfirm, Segmented, Stepper, TextInput } from "@/components/ui";
 import { errorText } from "@/lib/errors";
 
@@ -14,10 +13,7 @@ export default function NonprofitDetail() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === "new";
   const router = useRouter();
-  const place = useQuery(api.places.get, isNew ? "skip" : { id: id as Id<"places"> });
-  const create = useMutation(api.places.create);
-  const update = useMutation(api.places.update);
-  const remove = useMutation(api.places.remove);
+  const place = useData<PlaceRow>(isNew ? null : `places/${id}`).data;
   const [name, setName] = useState("");
   const [type, setType] = useState<PType>("shelter");
   const [distance, setDistance] = useState("1");
@@ -35,8 +31,9 @@ export default function NonprofitDetail() {
   const save = async () => {
     setError(null);
     try {
-      if (isNew) { await create({ ...values, phone: phone || undefined }); router.replace("/nonprofits"); }
-      else { await update({ id: id as Id<"places">, ...values, ...(phone ? { phone } : {}) }); setPhone(""); router.replace("/nonprofits"); }
+      if (isNew) await send("POST", "places", { ...values, phone: phone || undefined });
+      else await send("PUT", `places/${id}`, { ...values, ...(phone ? { phone } : {}) });
+      setPhone(""); router.replace("/nonprofits");
     } catch (e) { setError(errorText(e)); }
   };
   if (!isNew && place === undefined) return <p className="py-10 text-center text-muted">Loading…</p>;
@@ -57,11 +54,11 @@ export default function NonprofitDetail() {
       <ErrorLine text={error} />
       <div className="flex flex-wrap gap-2">
         <Button onClick={save} disabled={!name.trim() || !accepts.length}>{isNew ? "Add nonprofit" : "Save"}</Button>
-        {!isNew && place?.phoneSet ? <Button variant="ghost" onClick={async () => { try { await update({ id: id as Id<"places">, ...values, phone: null }); } catch (e) { setError(errorText(e)); } }}>Remove phone</Button> : null}
+        {!isNew && place?.phoneSet ? <Button variant="ghost" onClick={async () => { try { await send("PUT", `places/${id}`, { ...values, phone: null }); } catch (e) { setError(errorText(e)); } }}>Remove phone</Button> : null}
         {!isNew && !confirming ? <Button variant="ghost" onClick={() => setConfirming(true)}>Remove</Button> : null}
       </div>
       {confirming ? <InlineConfirm question={`Remove ${place?.name}?`} confirmLabel="Yes, remove" onCancel={() => setConfirming(false)}
-        onConfirm={async () => { try { await remove({ id: id as Id<"places"> }); router.replace("/nonprofits"); } catch (e) { setError(errorText(e)); setConfirming(false); } }} /> : null}
+        onConfirm={async () => { try { await send("DELETE", `places/${id}`); router.replace("/nonprofits"); } catch (e) { setError(errorText(e)); setConfirming(false); } }} /> : null}
     </Card>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { useData } from "@/lib/api";
+import type { EventRow } from "@/lib/types";
 import { ListPage, Row } from "@/components/ListPage";
 import { niceDate } from "@/components/ui";
 
 export default function EventsPage() {
-  const events = useQuery(api.events.list);
+  const events = useData<EventRow[]>("events").data;
   return (
     <ListPage rows={events} addHref="/events/new" addLabel="Add event" empty="Add your first event."
       match={(e, q) => `${e.name} ${e.venue}`.toLowerCase().includes(q)}

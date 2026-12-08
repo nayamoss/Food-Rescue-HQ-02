@@ -1,16 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useAction, useMutation, useQuery } from "convex/react";
 import { Camera, ChevronUp, Images, Loader2, Mic, Plus, Send, Square, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
-import type { FunctionReturnType } from "convex/server";
+import { send, useData } from "@/lib/api";
+import type { ActiveView, EventRow } from "@/lib/types";
 import { Avatar, Button, Card, EmptyState, ErrorLine, Sheet, StatusDot, Stepper, TextInput, niceDate } from "@/components/ui";
 import { errorText } from "@/lib/errors";
-import { canRecord, shrinkPhoto, startRecording, upload } from "./media";
+import { canRecord, shrinkPhoto, startRecording } from "./media";
 
-type View = NonNullable<FunctionReturnType<typeof api.rescues.active>>;
+type View = ActiveView;
 type Lot = View["lots"][number];
 type DraftItem = { item: string; unit: string; left: number; source: "manual" | "photo" | "photo_edited" | "voice" };
 
@@ -28,7 +26,7 @@ function useNow(ms = 1000) {
 }
 
 export function RescueScreen() {
-  const view = useQuery(api.rescues.active);
+  const view = useData<View | null>("rescues/active", 2500).data;
   if (view === undefined) return <p className="py-16 text-center text-muted" aria-busy="true">Loading…</p>;
   if (!view || !view.rescue.open) return <StartRescue last={view} />;
   return <LiveRescue view={view} />;
@@ -36,8 +34,7 @@ export function RescueScreen() {
 
 // ---- no rescue running ---------------------------------------------------------
 function StartRescue({ last }: { last: View | null }) {
-  const events = useQuery(api.events.list);
-  const start = useMutation(api.rescues.start);
+  const events = useData<EventRow[]>("events").data;
   const [error, setError] = useState<string | null>(null);
   const today = new Date().toLocaleDateString("en-CA");
   const upcoming = (events ?? []).filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 10);
@@ -56,7 +53,7 @@ function StartRescue({ last }: { last: View | null }) {
                 <p className="truncate text-sm text-muted">{e.venue}</p>
               </div>
               <span className="shrink-0 text-sm text-muted">{niceDate(e.date)}</span>
-              <Button variant="secondary" onClick={async () => { setError(null); try { await start({ eventId: e._id }); } catch (err) { setError(errorText(err)); } }}>Start</Button>
+              <Button variant="secondary" onClick={async () => { setError(null); try { await send("POST", "rescues", { eventId: e._id }); } catch (err) { setError(errorText(err)); } }}>Start</Button>
             </Card>
           )) : <p className="text-muted">No events today or later. <Link href="/events/new" className="font-semibold text-accent">Add one</Link>.</p>}
           <ErrorLine text={error} />
@@ -144,8 +141,6 @@ function Thread({ view }: { view: View }) {
 
 // ---- step: what's left ---------------------------------------------------------
 function PhotoStep({ view, onDraft }: { view: View; onDraft: (d: DraftItem[]) => void }) {
-  const getUrl = useMutation(api.files.generateUploadUrl);
-  const estimate = useAction(api.ai.estimatePhoto);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -154,9 +149,10 @@ function PhotoStep({ view, onDraft }: { view: View; onDraft: (d: DraftItem[]) =>
     if (!files?.length) return;
     setBusy(true); setError(null);
     try {
-      const ids: Id<"_storage">[] = [];
-      for (const f of [...files].slice(0, 4)) ids.push(await upload(await getUrl(), await shrinkPhoto(f)) as Id<"_storage">);
-      const r = await estimate({ storageIds: ids, ordered: view.event.items });
+      const form = new FormData();
+      for (const f of [...files].slice(0, 4)) form.append("photo", await shrinkPhoto(f), "photo.jpg");
+      form.append("ordered", JSON.stringify(view.event.items));
+      const r = await send<{ items: { item: string; count: number; unit: string }[]; unreadable: boolean }>("POST", "ai/estimate", form);
       if (r.unreadable || !r.items.length) setError("Couldn't read that photo. Try again or count by hand.");
       else onDraft(r.items.map((i) => ({ item: cap(i.item), unit: i.unit, left: i.count, source: "photo" as const })));
     } catch (e) { setError(errorText(e, "Couldn't read that photo. Try again or count by hand.")); }
@@ -184,8 +180,6 @@ function PhotoStep({ view, onDraft }: { view: View; onDraft: (d: DraftItem[]) =>
 }
 
 function ConfirmCard({ view, draft, setDraft }: { view: View; draft: DraftItem[]; setDraft: (d: DraftItem[] | null) => void }) {
-  const confirm = useMutation(api.rescues.confirmReport);
-  const alert = useMutation(api.rescues.alertNonprofits);
   const [editing, setEditing] = useState(draft.some((d) => d.source === "manual"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -195,9 +189,9 @@ function ConfirmCard({ view, draft, setDraft }: { view: View; draft: DraftItem[]
   const go = async () => {
     setBusy(true); setError(null);
     try {
-      await confirm({ rescueId: view.rescue._id, items: items.map(({ item, unit, left, source }) => ({ item, unit, left, source })) });
+      await send("POST", "rescues/report", { rescueId: view.rescue._id, items: items.map(({ item, unit, left, source }) => ({ item, unit, left, source })) });
       setDraft(null);
-      if (items.some((i) => i.left > 0)) await alert({ rescueId: view.rescue._id });
+      if (items.some((i) => i.left > 0)) await send("POST", "rescues/alert", { rescueId: view.rescue._id });
     } catch (e) { setError(errorText(e)); }
     setBusy(false);
   };
@@ -233,14 +227,13 @@ function ConfirmCard({ view, draft, setDraft }: { view: View; draft: DraftItem[]
 
 // Report confirmed but nobody could be called yet (no nonprofit had a phone).
 function MatchRetry({ view }: { view: View }) {
-  const alert = useMutation(api.rescues.alertNonprofits);
   const [error, setError] = useState<string | null>(null);
   return (
     <Card className="flex flex-col gap-3">
       <p className="font-semibold">Ready to call {view.lots.reduce((n, l) => n + l.places.length, 0)} nonprofit matches.</p>
       {!view.anyPlacePhone ? <p className="text-sm text-[#9a2f08]">No nonprofit has a phone yet. <Link href="/nonprofits" className="font-semibold">Add a phone</Link></p> : null}
       <ErrorLine text={error} />
-      <Button size="lg" full disabled={!view.anyPlacePhone} onClick={async () => { setError(null); try { await alert({ rescueId: view.rescue._id }); } catch (e) { setError(errorText(e)); } }}>Alert nonprofits</Button>
+      <Button size="lg" full disabled={!view.anyPlacePhone} onClick={async () => { setError(null); try { await send("POST", "rescues/alert", { rescueId: view.rescue._id }); } catch (e) { setError(errorText(e)); } }}>Alert nonprofits</Button>
     </Card>
   );
 }
@@ -254,12 +247,11 @@ const stepTone = (s: Lot["steps"][number]["state"]) => s === "done" ? "done" : s
 
 function LotCard({ lot, sample }: { lot: Lot; sample: boolean }) {
   const now = useNow();
-  const simulate = useMutation(api.rescues.demoSimulate);
   const [error, setError] = useState<string | null>(null);
   const mins = lot.placeDeadline ? Math.max(0, Math.ceil((lot.placeDeadline - now) / 60_000)) : null;
   const sim = async (offerId: string, action: "accept" | "decline" | "delivered") => {
     setError(null);
-    try { await simulate({ offerId: offerId as Id<"offers">, action }); } catch (e) { setError(errorText(e)); }
+    try { await send("POST", "rescues/demo/simulate", { offerId, action }); } catch (e) { setError(errorText(e)); }
   };
   const calling = lot.places.filter((p) => p.status === "calling");
   return (
@@ -353,10 +345,8 @@ function StatusBody({ view }: { view: View }) {
 
 // ---- composer: mic first, text as fallback ----------------------------------------
 function Composer({ view, onDraft, drafting }: { view: View; onDraft: (d: DraftItem[]) => void; drafting: boolean }) {
-  const post = useMutation(api.rescues.postUpdate);
-  const getUrl = useMutation(api.files.generateUploadUrl);
-  const transcribe = useAction(api.ai.transcribe);
-  const parse = useAction(api.ai.parseReport);
+  const post = (args: { rescueId: string; text: string }) => send("POST", "rescues/update", args);
+  const parse = (args: { text: string }) => send<{ items: { item: string; left: number; unit: string }[] }>("POST", "ai/parse", args);
   const [text, setText] = useState("");
   const [state, setState] = useState<"idle" | "recording" | "working">("idle");
   const [elapsed, setElapsed] = useState(0);
@@ -380,7 +370,7 @@ function Composer({ view, onDraft, drafting }: { view: View; onDraft: (d: DraftI
       onDraft(r.items.map((i) => ({ ...i, item: cap(i.item), source: "voice" as const })));
     } else await post({ rescueId: view.rescue._id, text: said });
   };
-  const send = async () => {
+  const submit = async () => {
     setError(null); setState("working");
     try { await handle(text); setText(""); } catch (e) { setError(errorText(e)); }
     setState("idle");
@@ -396,8 +386,9 @@ function Composer({ view, onDraft, drafting }: { view: View; onDraft: (d: DraftI
     try {
       const blob = await rec.current.stop();
       rec.current = null;
-      const id = await upload(await getUrl(), blob);
-      const { text: heard } = await transcribe({ storageId: id as Id<"_storage"> });
+      const form = new FormData();
+      form.append("audio", blob, `voice.${blob.type.includes("mp4") ? "m4a" : "webm"}`);
+      const { text: heard } = await send<{ text: string }>("POST", "ai/transcribe", form);
       if (!heard) setError("I didn't hear anything. Try again.");
       else await handle(heard);
     } catch (e) { setError(errorText(e, "Voice didn't work. Type instead.")); }
@@ -409,12 +400,12 @@ function Composer({ view, onDraft, drafting }: { view: View; onDraft: (d: DraftI
       <div className="flex items-center gap-2 rounded-[14px] bg-card p-2">
         <label className="flex-1">
           <span className="sr-only">{reporting ? "Say or type what's left" : "Post an update"}</span>
-          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && text.trim() && void send()}
+          <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && text.trim() && void submit()}
             placeholder={state === "recording" ? `Listening… ${elapsed}s` : reporting ? "Say or type what's left" : "Post an update to the team"}
             disabled={state !== "idle"} maxLength={280} className="h-12 w-full bg-transparent px-2 text-base outline-none placeholder:text-muted" />
         </label>
         {text.trim() ? (
-          <button type="button" aria-label="Send" onClick={send} disabled={state !== "idle"} className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white"><Send size={20} /></button>
+          <button type="button" aria-label="Send" onClick={submit} disabled={state !== "idle"} className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white"><Send size={20} /></button>
         ) : mic ? (
           <button type="button" aria-label={state === "recording" ? "Stop and send" : "Talk"} onClick={state === "recording" ? stop : start} disabled={state === "working"}
             className={`flex h-14 w-14 items-center justify-center rounded-full text-white ${state === "recording" ? "bg-urgent" : "bg-accent"}`}>

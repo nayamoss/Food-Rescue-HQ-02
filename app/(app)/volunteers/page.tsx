@@ -1,11 +1,11 @@
 "use client";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import { useData } from "@/lib/api";
+import type { VolunteerRow } from "@/lib/types";
 import { ListPage, Row } from "@/components/ListPage";
 import { Avatar } from "@/components/ui";
 
 export default function VolunteersPage() {
-  const vols = useQuery(api.volunteers.list);
+  const vols = useData<VolunteerRow[]>("volunteers").data;
   return (
     <ListPage rows={vols} addHref="/volunteers/new" addLabel="Add volunteer" empty="Add the people who can carry food."
       match={(v, q) => v.name.toLowerCase().includes(q)}

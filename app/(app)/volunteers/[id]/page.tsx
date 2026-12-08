@@ -1,10 +1,9 @@
 "use client";
-import { useAction, useMutation, useQuery } from "convex/react";
 import { useParams, useRouter } from "next/navigation";
 import { Phone } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "@/convex/_generated/api";
-import type { Id } from "@/convex/_generated/dataModel";
+import { send, useData } from "@/lib/api";
+import type { Mine, VolunteerRow } from "@/lib/types";
 import { Button, Card, ErrorLine, Field, InlineConfirm, Segmented, TextInput } from "@/components/ui";
 import { errorText } from "@/lib/errors";
 
@@ -12,12 +11,8 @@ export default function VolunteerDetail() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === "new";
   const router = useRouter();
-  const vol = useQuery(api.volunteers.get, isNew ? "skip" : { id: id as Id<"volunteers"> });
-  const mine = useQuery(api.orgs.mine);
-  const create = useMutation(api.volunteers.create);
-  const update = useMutation(api.volunteers.update);
-  const remove = useMutation(api.volunteers.remove);
-  const connect = useAction(api.calls.connectVolunteer);
+  const vol = useData<VolunteerRow>(isNew ? null : `volunteers/${id}`).data;
+  const mine = useData<Mine>("orgs/mine").data;
   const [name, setName] = useState("");
   const [optedIn, setOptedIn] = useState(true);
   const [phone, setPhone] = useState("");
@@ -30,14 +25,14 @@ export default function VolunteerDetail() {
   const save = async () => {
     setError(null);
     try {
-      if (isNew) await create({ name, optedIn, phone: phone || undefined });
-      else await update({ id: id as Id<"volunteers">, name, optedIn, ...(phone ? { phone } : {}) });
+      if (isNew) await send("POST", "volunteers", { name, optedIn, phone: phone || undefined });
+      else await send("PUT", `volunteers/${id}`, { name, optedIn, ...(phone ? { phone } : {}) });
       router.replace("/volunteers");
     } catch (e) { setError(errorText(e)); }
   };
   const call = async () => {
     setCallError(null); setNote(null);
-    try { setNote((await connect({ volunteerId: id as Id<"volunteers"> })).message); } catch (e) { setCallError(errorText(e)); }
+    try { setNote((await send<{ message: string }>("POST", `volunteers/${id}/call`)).message); } catch (e) { setCallError(errorText(e)); }
   };
   if (!isNew && vol === undefined) return <p className="py-10 text-center text-muted">Loading…</p>;
   const canCall = !isNew && vol?.phoneSet && mine?.org?.phoneSet;
@@ -61,11 +56,11 @@ export default function VolunteerDetail() {
         <ErrorLine text={error} />
         <div className="flex flex-wrap gap-2">
           <Button onClick={save} disabled={!name.trim()}>{isNew ? "Add volunteer" : "Save"}</Button>
-          {!isNew && vol?.phoneSet ? <Button variant="ghost" onClick={async () => { try { await update({ id: id as Id<"volunteers">, name, optedIn, phone: null }); } catch (e) { setError(errorText(e)); } }}>Remove phone</Button> : null}
+          {!isNew && vol?.phoneSet ? <Button variant="ghost" onClick={async () => { try { await send("PUT", `volunteers/${id}`, { name, optedIn, phone: null }); } catch (e) { setError(errorText(e)); } }}>Remove phone</Button> : null}
           {!isNew && !confirming ? <Button variant="ghost" onClick={() => setConfirming(true)}>Remove</Button> : null}
         </div>
         {confirming ? <InlineConfirm question={`Remove ${vol?.name}?`} confirmLabel="Yes, remove" onCancel={() => setConfirming(false)}
-          onConfirm={async () => { try { await remove({ id: id as Id<"volunteers"> }); router.replace("/volunteers"); } catch (e) { setError(errorText(e)); setConfirming(false); } }} /> : null}
+          onConfirm={async () => { try { await send("DELETE", `volunteers/${id}`); router.replace("/volunteers"); } catch (e) { setError(errorText(e)); setConfirming(false); } }} /> : null}
       </Card>
     </div>
   );
