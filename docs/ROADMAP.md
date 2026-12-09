@@ -9,6 +9,7 @@ Updated 2026-12-08. The GitHub issues are the source of truth; this page is the 
 - Docs, license (all rights reserved), dependency alerts cleared, old site taken offline.
 - **Deploy** (#6): live at https://foodhq.namosdemos.site on Cloudflare Workers + D1.
 - **Clerk production** (#7): invite-only sign-in on clerk.foodhq.namosdemos.site.
+- **Legacy app removed** (#10).
 
 ## Launch (milestone "Launch")
 
@@ -16,7 +17,6 @@ In this order. Each step needs Naya's go-ahead where it deploys or touches a das
 
 1. **#9 Real calls**: wired and signature-checked; left is one real call loop with Naya's phone and Twilio US-only.
 2. **#8 Photo estimates and voice**: needs a new OpenAI key (the old one is invalid).
-3. **#10 Remove the legacy app**, launchd agents and tunnel config.
 
 ## After launch (milestone "After launch")
 

@@ -1,4 +1,4 @@
-// Ported from legacy/artifacts/api-server/lib/core.selftest.mjs (rules only; CRUD and auth are tested in convex/*.test.ts).
+// Ported from legacy/artifacts/api-server/lib/core.selftest.mjs (rules only; CRUD and auth are tested in lib/server/store.test.ts).
 import { describe, expect, test } from "vitest";
 import * as R from "./rescueRules";
 

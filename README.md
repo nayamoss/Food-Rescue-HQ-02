@@ -69,13 +69,12 @@ To let someone in: Clerk dashboard → Food Rescue HQ → Production → Users �
 | `lib/server/twilio.ts`, `calls.ts`, `ai.ts` | Twilio, outbound calls, OpenAI |
 | `components/` | Shared UI primitives, app shell, rescue screen |
 | `migrations/` | D1 schema |
-| `legacy/` | The old Express app, kept for reference until the new one ships |
 
 ## More docs
 
 - [AGENTS.md](AGENTS.md): rules for coding agents.
 - [docs/features/real-app-rebuild/](docs/features/real-app-rebuild/requirements.md) and [docs/features/rebuild-security/](docs/features/rebuild-security/requirements.md): the plan.
-- [docs/CONTRACT.md](docs/CONTRACT.md): the original rescue rules (the legacy API; the rules still apply).
+- [docs/archive/](docs/archive/CONTRACT-legacy.md): the hackathon app's contract and diagrams (historical; the rules now live in `lib/rescueRules.ts`).
 - [docs/ROADMAP.md](docs/ROADMAP.md): what is next, in order.
 - [DECISIONS.md](DECISIONS.md): what was decided, when, and by whom.
 

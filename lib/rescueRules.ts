@@ -1,4 +1,4 @@
-// Rescue rules for Food Rescue HQ, ported from legacy/artifacts/api-server/lib/core.js.
+// Rescue rules for Food Rescue HQ, ported from the hackathon app (git history: legacy/artifacts/api-server/lib/core.js).
 // Pure functions: they work on an in-memory Draft of one rescue and return feed texts and the
 // offer ids that need a phone call. Convex functions load a Draft, run a rule, then save the diff.
 // Contract: docs/CONTRACT.md (two-stage outreach, only delivered counts as rescued).

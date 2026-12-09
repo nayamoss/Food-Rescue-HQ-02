@@ -1,8 +1,0 @@
-# SECURITY: a package version must be at least 1 day old before pnpm installs it
-# (supply-chain attack defense). Do not disable.
-minimumReleaseAge: 1440
-
-packages:
-  - artifacts/api-server
-
-autoInstallPeers: false
